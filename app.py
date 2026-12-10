@@ -31,7 +31,12 @@ def salud():
 @app.get("/api/ejemplos")
 def ejemplos():
   lista = []
-  for ruta in sorted(glob.glob(os.path.join(AQUI, "ejemplos", "*.bzl"))):
+  # Los ejemplos pueden estar en ejemplos/ o sueltos en la raíz del repo
+  rutas = glob.glob(os.path.join(AQUI, "ejemplos", "*.bzl")) + glob.glob(
+      os.path.join(AQUI, "*.bzl")
+  )
+  rutas = [r for r in rutas if os.path.basename(r) != "temp_cloud.bzl"]
+  for ruta in sorted(rutas, key=os.path.basename):
     with open(ruta, encoding="utf-8") as f:
       lista.append(
           {"nombre": os.path.splitext(os.path.basename(ruta))[0], "codigo": f.read()}
