@@ -3,7 +3,7 @@ import glob
 import os
 import sys
 
-from flask import Flask, jsonify, request
+from flask import Flask, jsonify, request, send_from_directory
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.append(AQUI)
@@ -16,7 +16,11 @@ app = Flask(__name__, static_folder=os.path.join(AQUI, "static"), static_url_pat
 
 @app.get("/")
 def index():
-  return app.send_static_file("index.html")
+  # La página puede estar en static/index.html o suelta en la raíz del repo
+  for carpeta in (os.path.join(AQUI, "static"), AQUI):
+    if os.path.exists(os.path.join(carpeta, "index.html")):
+      return send_from_directory(carpeta, "index.html")
+  return "Falta index.html", 404
 
 
 @app.get("/salud")
