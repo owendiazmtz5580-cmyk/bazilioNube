@@ -19,4 +19,4 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY . .
 
 # Render define $PORT; usamos la forma shell para expandirlo
-CMD streamlit run index.py --server.address=0.0.0.0 --server.port=${PORT:-8501} --server.headless=true
+CMD gunicorn app:app --bind 0.0.0.0:${PORT:-5000} --workers 1 --threads 4 --timeout 60
